@@ -1,0 +1,13 @@
+openai
+pyautogui
+mss
+Pillow
+SpeechRecognition
+pocketsphinx
+pyaudio
+playwright
+requests
+flask
+pytesseract
+playwright-stealth
+pyttsx3

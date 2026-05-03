@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+*.env
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# SQLite / DB
+*.db
+*.sqlite3
+
+# Playwright / automation data
+playwright/
+playwright_profile/
+
+# Runtime / cache data
+workspace_cache/
+workspace_temp/
+sessions/
+vectordb/
+
+# Images / temp files
+*.png
+*.jpg
+*.jpeg
+
+# Node (if ever used)
+node_modules/
+
+# Build / dist
+dist/
+build/
+
+# Misc
+*.zip
+*.tar
+*.gz

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Local Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <div class="bg-glow bg-glow-a"></div>
+    <div class="bg-glow bg-glow-b"></div>
+
+    <div class="app-shell">
+        <aside class="panel sessions-panel">
+            <div class="panel-header">
+                <h1>AURA</h1>
+                <p>Local PC Assistant</p>
+            </div>
+
+            <button id="new-session-btn" class="btn btn-primary" type="button">+ New Session</button>
+            <div id="session-list" class="session-list"></div>
+        </aside>
+
+        <main class="panel chat-panel">
+            <header class="chat-header">
+                <div>
+                    <h2 id="chat-title">Session</h2>
+                    <p id="chat-subtitle">Ready for your command</p>
+                </div>
+                <div class="status-chip-row">
+                    <span id="connection-chip" class="chip ok">Connected</span>
+                    <span id="mode-chip" class="chip idle">Manual</span>
+                </div>
+            </header>
+
+            <section id="chat-window" class="chat-window"></section>
+
+            <div id="typing-indicator" class="typing-indicator hidden">
+                <span></span><span></span><span></span>
+                <p id="loading-status">AURA is thinking and observing the screen...</p>
+            </div>
+
+            <div class="composer">
+                <textarea id="prompt-input" rows="2" placeholder="Tell AURA what you want to do..."></textarea>
+                <div class="composer-actions">
+                    <button id="mic-btn" class="btn btn-ghost" type="button">Mic</button>
+                    <button id="send-btn" class="btn btn-primary" type="button">Send</button>
+                </div>
+            </div>
+        </main>
+
+        <aside class="panel insight-panel">
+            <div class="card">
+                <div class="card-head">
+                    <h3>Live Vision</h3>
+                    <div class="vision-actions">
+                        <button id="toggle-watch-btn" class="btn btn-ghost" type="button">Pause Watch</button>
+                        <button id="refresh-screen-btn" class="btn btn-ghost" type="button">Refresh</button>
+                    </div>
+                </div>
+                <div class="live-screen-wrap">
+                    <img id="live-screen" class="live-screen" src="" alt="Agent screen capture">
+                    <div id="action-target" class="action-target hidden"></div>
+                </div>
+                <div id="watch-status" class="status-line">Watch: Live</div>
+                <div id="last-action" class="status-line">Last action: none</div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>Thinking Window</h3>
+                    <button id="clear-thinking-btn" class="btn btn-ghost" type="button">Clear</button>
+                </div>
+                <pre id="thinking-window" class="thinking-window">No reasoning captured yet.</pre>
+            </div>
+        </aside>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
