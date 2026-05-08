@@ -1,16 +1,25 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
 import config
 
 client = OpenAI(base_url=config.LM_STUDIO_URL, api_key="lm-studio")
+
+
+@functools.lru_cache(maxsize=1024)
+def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+    """Parse JSON embedding and pre-calculate its Euclidean norm to speed up cosine similarity."""
+    vec = json.loads(emb_json)
+    norm = math.sqrt(sum(v * v for v in vec))
+    return vec, norm
 
 
 class SemanticMemoryStore:
@@ -67,6 +76,8 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +93,8 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, norm = _parse_and_norm(emb_json)
+                score = self._cosine(q_vec, vec, q_norm, norm)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -119,21 +130,14 @@ class SemanticMemoryStore:
         return [v / norm for v in vec]
 
     @staticmethod
-    def _cosine(a: List[float], b: List[float]) -> float:
+    def _cosine(a: List[float], b: List[float], norm_a: float, norm_b: float) -> float:
         if not a or not b:
             return 0.0
 
         n = min(len(a), len(b))
-        dot = 0.0
-        norm_a = 0.0
-        norm_b = 0.0
+        dot = sum(a[i] * b[i] for i in range(n))
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
-
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+        denom = norm_a * norm_b
         if denom == 0:
             return 0.0
 
