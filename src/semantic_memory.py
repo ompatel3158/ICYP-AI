@@ -1,20 +1,24 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
 import config
 
-client = OpenAI(base_url=config.LM_STUDIO_URL, api_key="lm-studio")
+client = OpenAI(
+    base_url=config.LM_STUDIO_URL, api_key="lm-studio"
+)
 
 
 class SemanticMemoryStore:
-    """Local semantic store backed by SQLite inside workspace_cache/vectordb."""
+    """Local semantic store backed by SQLite inside
+    workspace_cache/vectordb."""
 
     def __init__(self, session_id: str):
         self.session_id = session_id
@@ -54,7 +58,8 @@ class SemanticMemoryStore:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT INTO semantic_memory (session_id, role, content, embedding_json)
+                    INSERT INTO semantic_memory
+                    (session_id, role, content, embedding_json)
                     VALUES (?, ?, ?, ?)
                     """,
                     (self.session_id, role, content, json.dumps(embedding)),
@@ -67,6 +72,8 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +89,13 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, vec_norm = self._parse_and_norm(emb_json)
+                if q_norm == 0 or vec_norm == 0:
+                    score = 0.0
+                else:
+                    n = min(len(q_vec), len(vec))
+                    dot = sum(q_vec[i] * vec[i] for i in range(n))
+                    score = dot / (q_norm * vec_norm)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -92,9 +104,12 @@ class SemanticMemoryStore:
         return [item[1] for item in scored[: max(limit, 1)] if item[0] > 0.1]
 
     def _embed_text(self, text: str) -> List[float]:
-        # Try LM Studio embeddings first. If unavailable, fallback to local hash embeddings.
+        # Try LM Studio embeddings first.
+        # If unavailable, fallback to local hash embeddings.
         try:
-            response = client.embeddings.create(model="text-embedding-3-small", input=text)
+            response = client.embeddings.create(
+                model="text-embedding-3-small", input=text
+            )
             emb = response.data[0].embedding
             if isinstance(emb, list) and emb:
                 return emb
@@ -119,7 +134,16 @@ class SemanticMemoryStore:
         return [v / norm for v in vec]
 
     @staticmethod
+    @functools.lru_cache(maxsize=2048)
+    def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+        """Parses a JSON embedding and calculates its Euclidean norm."""
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
+    @staticmethod
     def _cosine(a: List[float], b: List[float]) -> float:
+        """Fallback cosine similarity function if needed."""
         if not a or not b:
             return 0.0
 
