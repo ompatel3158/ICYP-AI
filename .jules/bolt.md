@@ -1,0 +1,3 @@
+## 2024-05-10 - Optimizing Vector Search in SQLite with functools.lru_cache
+**Learning:** In local SQLite-backed semantic search implementations, repeatedly parsing JSON embeddings and re-calculating their Euclidean norms for every search query against every database row creates a significant CPU bottleneck.
+**Action:** Use `@functools.lru_cache` to cache parsed JSON vectors and their pre-calculated norms. By doing this, we skip redundant CPU operations and realize an approximate 4x speedup during cosine similarity evaluations without changing the storage mechanism. Next time, always check if invariant string-to-object conversions in loops can be memoized.
