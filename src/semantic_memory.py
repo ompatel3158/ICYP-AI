@@ -4,7 +4,8 @@ import os
 import re
 import sqlite3
 import threading
-from typing import List
+import functools
+from typing import List, Tuple
 
 from openai import OpenAI
 
@@ -61,12 +62,22 @@ class SemanticMemoryStore:
                 )
                 conn.commit()
 
+    @staticmethod
+    @functools.lru_cache(maxsize=1000)
+    def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+        """Parses JSON embedding and pre-calculates its Euclidean norm. Cached for performance."""
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
     def search(self, query: str, limit: int = 3) -> List[str]:
         query = (query or "").strip()
         if not query:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +93,16 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, vec_norm = self._parse_and_norm(emb_json)
+
+                # Optimized cosine similarity using pre-calculated norms
+                if q_norm == 0 or vec_norm == 0:
+                    score = 0.0
+                else:
+                    n = min(len(q_vec), len(vec))
+                    dot = sum(q_vec[i] * vec[i] for i in range(n))
+                    score = dot / (q_norm * vec_norm)
+
                 scored.append((score, content))
             except Exception:
                 continue
