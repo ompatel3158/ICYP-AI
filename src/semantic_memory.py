@@ -1,10 +1,11 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
@@ -80,10 +81,13 @@ class SemanticMemoryStore:
             ).fetchall()
 
         scored = []
+        # Pre-calculate query norm
+        q_norm = math.sqrt(sum(v * v for v in q_vec)) if q_vec else 0.0
+
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, norm = self._parse_and_norm(emb_json)
+                score = self._cosine(q_vec, q_norm, vec, norm)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -119,22 +123,19 @@ class SemanticMemoryStore:
         return [v / norm for v in vec]
 
     @staticmethod
-    def _cosine(a: List[float], b: List[float]) -> float:
-        if not a or not b:
+    @functools.lru_cache(maxsize=1024)
+    def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+        """Cache JSON parsing and Euclidean norm calculation to speed up similarity searches."""
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
+    @staticmethod
+    def _cosine(a: List[float], norm_a: float, b: List[float], norm_b: float) -> float:
+        if not a or not b or norm_a == 0 or norm_b == 0:
             return 0.0
 
         n = min(len(a), len(b))
-        dot = 0.0
-        norm_a = 0.0
-        norm_b = 0.0
+        dot = sum(a[i] * b[i] for i in range(n))
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
-
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
-        if denom == 0:
-            return 0.0
-
-        return dot / denom
+        return dot / (norm_a * norm_b)
