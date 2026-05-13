@@ -1,0 +1,3 @@
+## 2024-05-24 - JSON Parsing and Norm Recalculation Overhead in Similarity Search
+**Learning:** During semantic memory search iterations, reading embeddings required repeatedly calling `json.loads` for the same string from SQLite across different searches, and re-calculating the Euclidean norm for `b` in the cosine similarity loop. These operations caused a significant Python execution overhead. Using `functools.lru_cache` to cache parsed tuples and their pre-computed norms bypasses the repetitive overhead of parsing from JSON and doing math in inner loops.
+**Action:** When doing intensive math inside loop iterations over strings sourced from local DBs or IO, separate the parsing and pre-calculable math parts (like vector norms) into a cached function.

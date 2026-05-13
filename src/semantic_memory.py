@@ -1,3 +1,4 @@
+import functools
 import json
 import math
 import os
@@ -67,6 +68,8 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,14 +85,35 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, norm = self._parse_and_norm_cached(emb_json)
+                score = self._cosine_fast(q_vec, vec, q_norm, norm)
                 scored.append((score, content))
             except Exception:
                 continue
 
         scored.sort(key=lambda item: item[0], reverse=True)
         return [item[1] for item in scored[: max(limit, 1)] if item[0] > 0.1]
+
+    @staticmethod
+    @functools.lru_cache(maxsize=2048)
+    def _parse_and_norm_cached(emb_json: str):
+        vec = tuple(json.loads(emb_json))
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
+    @staticmethod
+    def _cosine_fast(a, b, norm_a: float, norm_b: float) -> float:
+        if not a or not b:
+            return 0.0
+
+        n = min(len(a), len(b))
+        dot = sum(a[i] * b[i] for i in range(n))
+
+        denom = norm_a * norm_b
+        if denom == 0:
+            return 0.0
+
+        return dot / denom
 
     def _embed_text(self, text: str) -> List[float]:
         # Try LM Studio embeddings first. If unavailable, fallback to local hash embeddings.
