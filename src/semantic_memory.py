@@ -1,10 +1,11 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
@@ -80,10 +81,16 @@ class SemanticMemoryStore:
             ).fetchall()
 
         scored = []
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, vec_norm = self._parse_and_norm(emb_json)
+                if q_norm == 0 or vec_norm == 0:
+                    score = 0.0
+                else:
+                    dot = sum(q * v for q, v in zip(q_vec, vec))
+                    score = dot / (q_norm * vec_norm)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -119,22 +126,8 @@ class SemanticMemoryStore:
         return [v / norm for v in vec]
 
     @staticmethod
-    def _cosine(a: List[float], b: List[float]) -> float:
-        if not a or not b:
-            return 0.0
-
-        n = min(len(a), len(b))
-        dot = 0.0
-        norm_a = 0.0
-        norm_b = 0.0
-
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
-
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
-        if denom == 0:
-            return 0.0
-
-        return dot / denom
+    @functools.lru_cache(maxsize=1024)
+    def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
