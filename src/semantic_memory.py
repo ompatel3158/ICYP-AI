@@ -1,16 +1,24 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
 import config
 
 client = OpenAI(base_url=config.LM_STUDIO_URL, api_key="lm-studio")
+
+
+@functools.lru_cache(maxsize=None)
+def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+    vec = json.loads(emb_json)
+    norm = math.sqrt(sum(v * v for v in vec))
+    return vec, norm
 
 
 class SemanticMemoryStore:
@@ -67,6 +75,8 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +92,15 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, row_norm = _parse_and_norm(emb_json)
+
+                denom = q_norm * row_norm
+                if denom == 0:
+                    score = 0.0
+                else:
+                    dot = sum(q_vec[i] * vec[i] for i in range(min(len(q_vec), len(vec))))
+                    score = dot / denom
+
                 scored.append((score, content))
             except Exception:
                 continue
