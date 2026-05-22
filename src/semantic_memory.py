@@ -1,3 +1,4 @@
+import functools
 import json
 import math
 import os
@@ -11,6 +12,15 @@ from openai import OpenAI
 import config
 
 client = OpenAI(base_url=config.LM_STUDIO_URL, api_key="lm-studio")
+
+
+# maxsize=None is critical here to avoid cache thrashing during sequential database scans
+# when fetching all memory rows.
+@functools.lru_cache(maxsize=None)
+def _parse_and_norm(emb_json: str):
+    vec = tuple(json.loads(emb_json))
+    norm = math.sqrt(sum(v * v for v in vec))
+    return vec, norm
 
 
 class SemanticMemoryStore:
@@ -67,6 +77,7 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        norm_q = math.sqrt(sum(v * v for v in q_vec))
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +93,13 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, norm_v = _parse_and_norm(emb_json)
+                if norm_q == 0 or norm_v == 0:
+                    score = 0.0
+                else:
+                    n = min(len(q_vec), len(vec))
+                    dot = sum(q_vec[i] * vec[i] for i in range(n))
+                    score = dot / (norm_q * norm_v)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -117,24 +133,3 @@ class SemanticMemoryStore:
 
         norm = math.sqrt(sum(v * v for v in vec)) or 1.0
         return [v / norm for v in vec]
-
-    @staticmethod
-    def _cosine(a: List[float], b: List[float]) -> float:
-        if not a or not b:
-            return 0.0
-
-        n = min(len(a), len(b))
-        dot = 0.0
-        norm_a = 0.0
-        norm_b = 0.0
-
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
-
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
-        if denom == 0:
-            return 0.0
-
-        return dot / denom

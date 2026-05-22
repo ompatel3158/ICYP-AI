@@ -1,0 +1,3 @@
+## 2024-05-22 - Semantic Memory Caching Optimization
+**Learning:** Using `maxsize=None` for `lru_cache` when parsing JSON embeddings fetched sequentially from a database is critical in this architecture. While typical advice cautions against unbounded caches due to memory leaks, limiting the cache causes thrashing during large sequential scans because the number of rows easily exceeds standard cache limits, negating the performance benefit of caching.
+**Action:** When caching database row processing (like JSON deserialization) that happens in full-table or large-range sequential scans, use `maxsize=None` to prevent thrashing, unless row counts are proven to grow indefinitely beyond available RAM in the specific environment.
