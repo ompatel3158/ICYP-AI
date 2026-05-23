@@ -1,10 +1,11 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
@@ -67,6 +68,8 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
+
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +85,8 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, norm_vec = self._parse_and_norm_cached(emb_json)
+                score = self._cosine_fast(q_vec, q_norm, vec, norm_vec)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -117,6 +120,27 @@ class SemanticMemoryStore:
 
         norm = math.sqrt(sum(v * v for v in vec)) or 1.0
         return [v / norm for v in vec]
+
+    @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def _parse_and_norm_cached(emb_json: str) -> Tuple[List[float], float]:
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
+    @staticmethod
+    def _cosine_fast(a: List[float], norm_a: float, b: List[float], norm_b: float) -> float:
+        if not a or not b:
+            return 0.0
+
+        n = min(len(a), len(b))
+        dot = sum(a[i] * b[i] for i in range(n))
+
+        denom = norm_a * norm_b
+        if denom == 0:
+            return 0.0
+
+        return dot / denom
 
     @staticmethod
     def _cosine(a: List[float], b: List[float]) -> float:
