@@ -1,3 +1,4 @@
+import functools
 import json
 import math
 import os
@@ -67,6 +68,7 @@ class SemanticMemoryStore:
             return []
 
         q_vec = self._embed_text(query)
+        q_norm = math.sqrt(sum(v * v for v in q_vec))
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
                 """
@@ -82,8 +84,8 @@ class SemanticMemoryStore:
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, v_norm = self._parse_and_norm(emb_json)
+                score = self._cosine(q_vec, q_norm, vec, v_norm)
                 scored.append((score, content))
             except Exception:
                 continue
@@ -104,6 +106,14 @@ class SemanticMemoryStore:
         return self._hash_embedding(text)
 
     @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def _parse_and_norm(emb_json: str):
+        """Parse embedding JSON and calculate its Euclidean norm."""
+        vec = json.loads(emb_json)
+        norm = math.sqrt(sum(v * v for v in vec))
+        return vec, norm
+
+    @staticmethod
     def _hash_embedding(text: str, dims: int = 128) -> List[float]:
         tokens = re.findall(r"[a-zA-Z0-9_]+", text.lower())
         vec = [0.0] * dims
@@ -119,21 +129,25 @@ class SemanticMemoryStore:
         return [v / norm for v in vec]
 
     @staticmethod
-    def _cosine(a: List[float], b: List[float]) -> float:
+    def _cosine(a: List[float], norm_a: float, b: List[float], norm_b: float) -> float:
         if not a or not b:
             return 0.0
 
-        n = min(len(a), len(b))
-        dot = 0.0
-        norm_a = 0.0
-        norm_b = 0.0
+        if len(a) == len(b):
+            n = len(a)
+            dot = sum(a[i] * b[i] for i in range(n))
+            denom = norm_a * norm_b
+        else:
+            n = min(len(a), len(b))
+            dot = 0.0
+            n_a = 0.0
+            n_b = 0.0
+            for i in range(n):
+                dot += a[i] * b[i]
+                n_a += a[i] * a[i]
+                n_b += b[i] * b[i]
+            denom = math.sqrt(n_a) * math.sqrt(n_b)
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
-
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
         if denom == 0:
             return 0.0
 
