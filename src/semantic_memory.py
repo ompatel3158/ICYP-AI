@@ -1,16 +1,25 @@
+import functools
 import json
 import math
 import os
 import re
 import sqlite3
 import threading
-from typing import List
+from typing import List, Tuple
 
 from openai import OpenAI
 
 import config
 
 client = OpenAI(base_url=config.LM_STUDIO_URL, api_key="lm-studio")
+
+
+@functools.lru_cache(maxsize=None)
+def _parse_and_norm(emb_json: str) -> Tuple[List[float], float]:
+    """Parses JSON embedding and pre-calculates Euclidean norm, cached for DB scanning."""
+    vec = json.loads(emb_json)
+    norm = math.sqrt(sum(v * v for v in vec))
+    return vec, norm
 
 
 class SemanticMemoryStore:
@@ -79,11 +88,20 @@ class SemanticMemoryStore:
                 (self.session_id,),
             ).fetchall()
 
+        q_norm = math.sqrt(sum(v * v for v in q_vec)) or 1.0
+
         scored = []
         for content, emb_json in rows:
             try:
-                vec = json.loads(emb_json)
-                score = self._cosine(q_vec, vec)
+                vec, v_norm = _parse_and_norm(emb_json)
+                # Inline cosine calculation using pre-computed norms
+                n = min(len(q_vec), len(vec))
+                if n == 0 or v_norm == 0:
+                    score = 0.0
+                else:
+                    dot = sum(q_vec[i] * vec[i] for i in range(n))
+                    score = dot / (q_norm * v_norm)
+
                 scored.append((score, content))
             except Exception:
                 continue
