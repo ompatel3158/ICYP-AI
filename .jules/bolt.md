@@ -1,0 +1,3 @@
+## 2024-05-19 - Semantic Memory Embedding Optimization
+**Learning:** Found an index-based `range(len())` loop for manual cosine similarity. Python `for i in range(): a[i]` incurs heavy `BINARY_SUBSCR` overhead for each array lookup. Furthermore, two separate `math.sqrt` operations were occurring on the final denominators.
+**Action:** Always prefer `zip(a, b)` over index-based iterators when traversing parallel arrays in pure Python to eliminate lookup overhead. Also, mathematically combine operations (like `math.sqrt(a * b)` instead of `sqrt(a) * sqrt(b)`) to reduce C-API function call overhead.
