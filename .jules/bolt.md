@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoid Disk I/O during Screen Capture in Vision Models
+**Learning:** `capture_screen_base64` originally saved an image to disk, opened it to resize, saved it again to disk, and then read it into base64. Because this function runs continuously during an agent loop, writing the screen to disk multiple times causes a massive performance bottleneck. The `mss` library provides the raw bytes representing the screen image. We can convert these bytes directly to a `PIL.Image` in memory.
+**Action:** Use `Image.frombytes('RGB', sct_img.size, sct_img.bgra, 'raw', 'BGRX')` when converting screen captures into `PIL` images. Only save to `io.BytesIO` buffers, never to the filesystem.
