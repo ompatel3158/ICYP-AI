@@ -1,0 +1,3 @@
+## 2024-05-24 - Faster array iterations in math loops
+**Learning:** For performance optimization in Python loops iterating over multiple arrays concurrently (like vector similarity calculations), using `zip()` is significantly faster and more idiomatic than indexed lookups, avoiding `BINARY_SUBSCR` overhead. Also mathematically combining operations like `math.sqrt(a) * math.sqrt(b)` into `math.sqrt(a * b)` reduces function call overhead.
+**Action:** When implementing or refactoring mathematical loops over multiple lists/arrays, use `zip()` instead of `range(len())` indexing. Combine math operations where mathematically equivalent to save function calls.
