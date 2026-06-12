@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimize Cosine Distance Calculation in Python
+**Learning:** Iterating through multiple lists simultaneously in Python is much faster and more idiomatic using `zip()` compared to an indexed lookup loop (`range(len(...))`) because it avoids the overhead of the `BINARY_SUBSCR` bytecode instruction on each index access. Also, mathematically combining square roots, such as `math.sqrt(norm_a * norm_b)` instead of `math.sqrt(norm_a) * math.sqrt(norm_b)`, saves an expensive function call.
+**Action:** Always prefer `zip()` when iterating over multiple sequences simultaneously in performance-sensitive Python code, especially in inner loops like distance calculations. Apply algebraic simplifications to minimize function calls.
