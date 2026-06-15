@@ -1,0 +1,3 @@
+## 2024-06-15 - Optimize Python Loops with zip()
+**Learning:** In standard Python, accessing elements from multiple arrays by index in a loop (e.g., `a[i] * b[i]`) incurs significant `BINARY_SUBSCR` overhead for each lookup.
+**Action:** Always prefer using `zip()` to iterate over multiple lists simultaneously (e.g., `for va, vb in zip(a, b):`) as it avoids this overhead and yields measurable performance gains, particularly in numerically heavy loops like cosine similarity. Also combine mathematical operations where mathematically sound (like `math.sqrt(x) * math.sqrt(y)` into `math.sqrt(x * y)`) to save function call overhead.

@@ -120,20 +120,25 @@ class SemanticMemoryStore:
 
     @staticmethod
     def _cosine(a: List[float], b: List[float]) -> float:
+        """
+        Calculates cosine similarity between two vectors.
+        Optimized to use zip() which avoids BINARY_SUBSCR overhead
+        in Python loops when accessing multiple arrays by index.
+        """
         if not a or not b:
             return 0.0
 
-        n = min(len(a), len(b))
         dot = 0.0
         norm_a = 0.0
         norm_b = 0.0
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
+        for va, vb in zip(a, b):
+            dot += va * vb
+            norm_a += va * va
+            norm_b += vb * vb
 
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+        # Mathematically combine the square root operations to save one function call
+        denom = math.sqrt(norm_a * norm_b)
         if denom == 0:
             return 0.0
 
