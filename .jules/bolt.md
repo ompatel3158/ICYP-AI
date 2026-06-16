@@ -1,0 +1,3 @@
+## 2024-05-24 - Optimizing Multiple Array Iteration in Python
+**Learning:** For safe performance optimizations in Python loops iterating over multiple arrays, using `zip()` is significantly faster and more idiomatic than indexed lookups (e.g., `a[i] * b[i]`) to avoid `BINARY_SUBSCR` overhead. Additionally, mathematically combine operations like `math.sqrt(norm_a) * math.sqrt(norm_b)` into `math.sqrt(norm_a * norm_b)` where applicable to reduce function call overhead.
+**Action:** When performing element-wise operations on multiple lists of floats (like in vector calculations), replace `range(len())` index iteration with `zip()` and consolidate expensive math operations where algebraically valid.
