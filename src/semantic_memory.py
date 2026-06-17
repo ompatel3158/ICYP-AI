@@ -123,17 +123,19 @@ class SemanticMemoryStore:
         if not a or not b:
             return 0.0
 
-        n = min(len(a), len(b))
+        # Bolt: Optimization to reduce BINARY_SUBSCR overhead and function calls
+        # zip() is faster than range() and indexed array lookups
         dot = 0.0
         norm_a = 0.0
         norm_b = 0.0
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
+        for x, y in zip(a, b):
+            dot += x * y
+            norm_a += x * x
+            norm_b += y * y
 
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+        # Combine sqrt operations
+        denom = math.sqrt(norm_a * norm_b)
         if denom == 0:
             return 0.0
 
