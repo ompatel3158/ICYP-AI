@@ -2,6 +2,7 @@ import mss
 import mss.tools
 import pyautogui
 import base64
+import io
 import os
 import time
 import subprocess
@@ -23,33 +24,28 @@ except Exception:
 pyautogui.FAILSAFE = config.PYAUTOGUI_FAILSAFE
 pyautogui.PAUSE = 0.5  # Add a small pause between operations
 
+
 def capture_screen_base64():
     """Captures the primary monitor and returns as a base64 encoded string after resizing within limits."""
-    # Ensure temporary file resides entirely inside our restricted B:\ area
-    temp_path = os.path.join(config.TEMP_DIR, "current_screen.png")
-    
+    # ⚡ Bolt Optimization: Process screen capture entirely in-memory using Pillow and BytesIO
+    # to avoid significant disk I/O bottlenecks during high-frequency agent perception loops.
     with mss.mss() as sct:
-        # Grab first monitor
-        monitor = sct.monitors[1]
+        # Fallback for headless environments or single monitor setups
+        monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
         sct_img = sct.grab(monitor)
-        # Save explicitly to our bound directory
-        mss.tools.to_png(sct_img.rgb, sct_img.size, output=temp_path)
+
+        # Convert directly to PIL Image from raw BGRA bytes
+        img = Image.frombytes('RGB', sct_img.size, sct_img.bgra, 'raw', 'BGRX')
 
     # Compress and resize
-    with Image.open(temp_path) as img:
-        # Resize if too large for Gemma
-        img.thumbnail((config.MAX_IMAGE_WIDTH, config.MAX_IMAGE_HEIGHT))
-        resized_path = os.path.join(config.TEMP_DIR, "resized_screen.jpg")
-        img.convert("RGB").save(resized_path, "JPEG", quality=80)
-    
-    # Read resized into base64
-    with open(resized_path, "rb") as image_file:
-        encoded_string = base64.b64encode(image_file.read()).decode('utf-8')
-    
-    # Cleanup memory/disk
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
+    img.thumbnail((config.MAX_IMAGE_WIDTH, config.MAX_IMAGE_HEIGHT))
 
+    # Encode to JPEG in memory
+    buffer = io.BytesIO()
+    img.convert("RGB").save(buffer, format="JPEG", quality=80)
+
+    # Encode memory buffer to base64
+    encoded_string = base64.b64encode(buffer.getvalue()).decode('utf-8')
     return encoded_string
 
 
@@ -61,11 +57,14 @@ def capture_screen_file(file_name="current_screen.png"):
         sct_img = sct.grab(monitor)
         mss.tools.to_png(sct_img.rgb, sct_img.size, output=capture_path)
     return capture_path
-    
+
 # Basic PyAutoGUI Expositions
+
+
 def move_mouse(x, y):
     pyautogui.moveTo(x, y, duration=0.25)
     return f"Moved mouse to {x}, {y}"
+
 
 def click(x=None, y=None, button='left'):
     if x is not None and y is not None:
@@ -115,13 +114,16 @@ def click_text(target_text, button='left'):
         if os.path.exists(image_path):
             os.remove(image_path)
 
+
 def type_text(text):
     pyautogui.write(text, interval=0.01)
     return f"Typed text: {text}"
 
+
 def press_key(key):
     pyautogui.press(key)
     return f"Pressed key: {key}"
+
 
 def hotkey(*keys):
     pyautogui.hotkey(*keys)
@@ -155,7 +157,7 @@ def launch_app(app_name):
                 return "Launched Google Chrome"
             except Exception:
                 pass
-                
+
         if name in {"edge", "microsoft edge"}:
             try:
                 subprocess.Popen("start msedge", shell=True)

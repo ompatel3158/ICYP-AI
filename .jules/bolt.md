@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoid Disk I/O in High-Frequency Agent Perception Loops
+**Learning:** The agent's `capture_screen_base64` method was unnecessarily saving captured frames to disk as PNG, reading them back to compress/resize to JPEG, saving them again, and reading them to Base64 encode. This caused a massive disk I/O bottleneck during the high-frequency screen capture perception loop.
+**Action:** When handling image data that only needs to exist temporarily for LLM consumption, stream the raw bytes directly to memory buffers (e.g., `io.BytesIO`) using `PIL.Image.frombytes` and handle all encoding strictly in memory to bypass the disk entirely.
