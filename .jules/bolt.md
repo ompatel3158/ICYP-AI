@@ -1,0 +1,3 @@
+## 2024-05-19 - [In-memory Screen Capture Processing]
+**Learning:** The previous screen capture logic in `vision_control.py` was saving the raw screenshot to disk as a `.png`, reading it back into a PIL Image, saving the resized image to disk again as a `.jpg`, and reading it a *third* time to encode to base64. This massive amount of unnecessary disk I/O was a huge performance bottleneck.
+**Action:** When working with `mss` or similar screen capture libraries, always process images entirely in memory. Use `Image.frombytes('RGB', sct_img.size, sct_img.bgra, 'raw', 'BGRX')` to convert raw capture bytes directly to a PIL image, and use `io.BytesIO()` to save compressed versions to memory buffers instead of actual disk files.
