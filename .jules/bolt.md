@@ -1,0 +1,3 @@
+## 2024-06-21 - Optimize _cosine mathematical calculations and loop overhead
+**Learning:** For safe performance optimizations in Python loops iterating over multiple arrays, using `zip()` is significantly faster and more idiomatic than indexed lookups (even aliased ones) to avoid `BINARY_SUBSCR` overhead. Additionally, mathematically combining operations like `math.sqrt()` (e.g. `math.sqrt(norm_a * norm_b)` instead of `math.sqrt(norm_a) * math.sqrt(norm_b)`) reduces function call overhead.
+**Action:** Use `zip()` to iterate through multiple sequences when applying parallel element-wise mathematical operations, and try to combine sequential mathematical operations whenever functionally equivalent.
