@@ -1,0 +1,3 @@
+## 2024-06-22 - Avoid Disk I/O during Screen Capture and optimize Cosine calculation
+**Learning:** Heavy disk operations (writing a temporary PNG, then saving as JPEG) during frequent screen capture via `mss` creates severe bottlenecks. Furthermore, math operations in python loops like `math.sqrt()` or indexing `a[i]` add significant overhead.
+**Action:** Process images entirely in memory using `io.BytesIO` and `Image.frombytes('RGB', sct_img.size, sct_img.bgra, 'raw', 'BGRX')` for `mss`. Optimize mathematical calculations by using `zip()` over arrays to avoid array lookups and combine operations like `math.sqrt()` outside of tight loops.
