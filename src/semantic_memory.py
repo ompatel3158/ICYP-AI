@@ -94,7 +94,8 @@ class SemanticMemoryStore:
     def _embed_text(self, text: str) -> List[float]:
         # Try LM Studio embeddings first. If unavailable, fallback to local hash embeddings.
         try:
-            response = client.embeddings.create(model="text-embedding-3-small", input=text)
+            response = client.embeddings.create(
+                model="text-embedding-3-small", input=text)
             emb = response.data[0].embedding
             if isinstance(emb, list) and emb:
                 return emb
@@ -123,17 +124,18 @@ class SemanticMemoryStore:
         if not a or not b:
             return 0.0
 
-        n = min(len(a), len(b))
         dot = 0.0
         norm_a = 0.0
         norm_b = 0.0
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
+        # Bolt: Iterate using zip to avoid BINARY_SUBSCR overhead which speeds up the loop computation
+        for a_i, b_i in zip(a, b):
+            dot += a_i * b_i
+            norm_a += a_i * a_i
+            norm_b += b_i * b_i
 
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+        # Bolt: Compute square root over product to save one math.sqrt function call
+        denom = math.sqrt(norm_a * norm_b)
         if denom == 0:
             return 0.0
 
