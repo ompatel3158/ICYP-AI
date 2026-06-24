@@ -1,0 +1,3 @@
+## 2025-03-09 - Optimize Cosine Similarity
+**Learning:** In Python, looping over two lists concurrently using `zip(a, b)` is significantly faster than using an index variable `for i in range(n)` to lookup elements like `a[i]` and `b[i]`. The overhead of `BINARY_SUBSCR` inside the loop adds up, making the index lookup slower.
+**Action:** When iterating over multiple iterables simultaneously in Python, especially in performance-critical numeric loops where numpy isn't available, always use `zip()` instead of indexed lookups. Additionally, math operations like `math.sqrt()` should be combined outside loops where mathematically applicable to save function call overhead.
