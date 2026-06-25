@@ -123,17 +123,18 @@ class SemanticMemoryStore:
         if not a or not b:
             return 0.0
 
-        n = min(len(a), len(b))
         dot = 0.0
         norm_a = 0.0
         norm_b = 0.0
 
-        for i in range(n):
-            dot += a[i] * b[i]
-            norm_a += a[i] * a[i]
-            norm_b += b[i] * b[i]
+        # ⚡ Bolt Optimization: Use zip() to avoid BINARY_SUBSCR overhead and iterate directly over items.
+        for val_a, val_b in zip(a, b):
+            dot += val_a * val_b
+            norm_a += val_a * val_a
+            norm_b += val_b * val_b
 
-        denom = math.sqrt(norm_a) * math.sqrt(norm_b)
+        # ⚡ Bolt Optimization: mathematically combine square roots.
+        denom = math.sqrt(norm_a * norm_b)
         if denom == 0:
             return 0.0
 
