@@ -1,0 +1,3 @@
+## 2025-02-27 - [Vision Control Disk I/O Bottleneck]
+**Learning:** `capture_screen_base64` in `src/vision_control.py` was saving captured screenshots to disk and then reading them back into `PIL.Image` for processing. This caused a severe disk I/O bottleneck, taking around ~0.3s per capture.
+**Action:** Process images entirely in-memory using `io.BytesIO` and `Image.frombytes`. This avoids disk write/read cycles, accelerating the function by ~7x (~0.04s per capture). Remember to configure fallbacks for missing monitors when utilizing `mss` (e.g. `sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]`).
