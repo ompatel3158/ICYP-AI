@@ -335,7 +335,11 @@ def evaluate_autonomous_progress(goal: str, memory: "Memory", latest_message: st
 class Memory:
     def __init__(self, session_id="default"):
         # We store up to max_history_turns interactions
-        self.session_id = session_id
+        if not session_id:
+            session_id = "default"
+        self.session_id = re.sub(r"[^\w\-]", "_", str(session_id))
+        if not self.session_id or self.session_id == "None":
+            self.session_id = "default"
         self.history = []
         self.max_history_turns = 10
         self.summary_chunk_size = 5

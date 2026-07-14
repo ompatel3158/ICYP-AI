@@ -1,0 +1,4 @@
+## 2024-05-18 - Path Traversal in Memory Session Files
+**Vulnerability:** Path traversal in session file handling. The `Memory` class used user-controlled `session_id` to build file paths like `os.path.join(config.SESSIONS_DIR, f"{session_id}.json")` without proper validation or sanitization, making it vulnerable to directory climbing.
+**Learning:** This could allow attackers using the application API (e.g. `POST /api/chat`) to specify malicious `session_id` arguments (`../../../config`), resulting in overwriting or reading of arbitrary files on the system with the permissions of the application process.
+**Prevention:** Always validate and sanitize user input used in file paths. I implemented a regex-based sanitization in the constructor `re.sub(r"[^\w\-]", "_", str(session_id))` to ensure only alphanumeric, hyphens, and underscores are allowed.
