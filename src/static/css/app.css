@@ -130,6 +130,11 @@ body {
     border-color: rgba(12, 111, 141, 0.45);
 }
 
+.session-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 .session-item.active {
     border-color: var(--primary);
     background: linear-gradient(135deg, rgba(183, 235, 246, 0.8), rgba(255, 255, 255, 0.96));
@@ -330,6 +335,17 @@ input:focus {
 
 .btn:active {
     transform: translateY(0);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .btn-primary {

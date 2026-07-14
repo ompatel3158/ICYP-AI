@@ -1,0 +1,3 @@
+## 2024-07-14 - Missing Interactive States and Feedback
+**Learning:** Found that custom buttons lack `:focus-visible` styling (breaking keyboard navigation visibility) and have no visual disabled states. Additionally, the primary chat submit button lacks loading state feedback, which could lead users to submit multiple times without realizing the first request is processing. Form fields also missed essential ARIA labels.
+**Action:** Always ensure that interactive elements have a clear, visible focus state for keyboard users (`:focus-visible`), explicitly style `:disabled` states, provide loading feedback on primary actions, and include `aria-label`s on form inputs without explicit labels.
