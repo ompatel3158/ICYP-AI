@@ -33,15 +33,15 @@
                 </div>
             </header>
 
-            <section id="chat-window" class="chat-window"></section>
+            <section id="chat-window" class="chat-window" aria-live="polite" aria-atomic="false"></section>
 
-            <div id="typing-indicator" class="typing-indicator hidden">
+            <div id="typing-indicator" class="typing-indicator hidden" aria-live="polite">
                 <span></span><span></span><span></span>
                 <p id="loading-status">AURA is thinking and observing the screen...</p>
             </div>
 
             <div class="composer">
-                <textarea id="prompt-input" rows="2" placeholder="Tell AURA what you want to do..."></textarea>
+                <textarea id="prompt-input" rows="2" placeholder="Tell AURA what you want to do..." aria-label="Message prompt"></textarea>
                 <div class="composer-actions">
                     <button id="mic-btn" class="btn btn-ghost" type="button">Mic</button>
                     <button id="send-btn" class="btn btn-primary" type="button">Send</button>

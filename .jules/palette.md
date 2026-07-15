@@ -1,0 +1,3 @@
+## 2024-03-25 - Chat UI Accessibility and Feedback
+**Learning:** This application's chat inputs lacked visual loading states and feedback, which allowed for confusing double submissions. In addition, there were missing screen-reader aria labels and aria-live announcements for dynamically updating text like messages and typing indicators, making the chat interface inaccessible to screen readers.
+**Action:** Always add `aria-live="polite"` to sections that append content dynamically (like `#chat-window`), ensure all inputs have `aria-label`, and always add `disabled` states and focus management during async operations to block double submissions and improve continuous keyboard flow.
