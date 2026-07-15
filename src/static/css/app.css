@@ -135,6 +135,11 @@ body {
     background: linear-gradient(135deg, rgba(183, 235, 246, 0.8), rgba(255, 255, 255, 0.96));
 }
 
+.session-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 .chat-panel {
     display: grid;
     grid-template-rows: auto 1fr auto auto;
@@ -304,6 +309,13 @@ input:focus {
     border-color: var(--primary);
 }
 
+textarea:disabled,
+input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: rgba(255, 255, 255, 0.6);
+}
+
 .composer textarea {
     min-height: 52px;
     max-height: 130px;
@@ -330,6 +342,17 @@ input:focus {
 
 .btn:active {
     transform: translateY(0);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
 }
 
 .btn-primary {

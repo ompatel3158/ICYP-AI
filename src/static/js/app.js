@@ -297,6 +297,14 @@ async function sendMessage() {
     }
 
     isSending = true;
+
+    // Disable inputs while sending
+    elements.promptInput.disabled = true;
+    const sendBtn = document.getElementById("send-btn");
+    if (sendBtn) sendBtn.disabled = true;
+    const micBtn = document.getElementById("mic-btn");
+    if (micBtn) micBtn.disabled = true;
+
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -319,6 +327,15 @@ async function sendMessage() {
     } finally {
         hideTyping();
         isSending = false;
+
+        // Re-enable inputs
+        elements.promptInput.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (micBtn) micBtn.disabled = false;
+
+        // Restore focus to input for continuous flow
+        elements.promptInput.focus();
+
         await refreshScreen();
     }
 }
