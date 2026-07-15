@@ -1,0 +1,4 @@
+## 2024-07-15 - Path Traversal in File-Backed Session Memory
+**Vulnerability:** A path traversal vulnerability existed in the `Memory` class initialization (`src/agent.py`). The `session_id` provided by users through web endpoints was directly passed into `os.path.join` to construct the `.json` memory store path. An attacker could provide a malicious `session_id` like `../../../malicious` to read or overwrite arbitrary JSON files across the system.
+**Learning:** System user input passed through HTTP endpoints (such as `request.args.get` or `request.json`) shouldn't be implicitly trusted even for something seemingly innocuous like a 'session identifier'. If it's used in file system operations, it poses a path traversal risk.
+**Prevention:** Always validate and strictly sanitize user-provided identifiers using regex (e.g., `re.sub(r"[^\w\-]", "_", str(identifier))`) before utilizing them in file paths (`os.path.join`) or database queries.
