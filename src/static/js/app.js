@@ -23,6 +23,8 @@ const elements = {
     watchStatus: document.getElementById("watch-status"),
     lastAction: document.getElementById("last-action"),
     toggleWatchBtn: document.getElementById("toggle-watch-btn"),
+    sendBtn: document.getElementById("send-btn"),
+    micBtn: document.getElementById("mic-btn"),
 };
 
 async function api(path, options = {}) {
@@ -297,6 +299,9 @@ async function sendMessage() {
     }
 
     isSending = true;
+    elements.sendBtn.disabled = true;
+    elements.promptInput.disabled = true;
+
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -319,14 +324,16 @@ async function sendMessage() {
     } finally {
         hideTyping();
         isSending = false;
+        elements.sendBtn.disabled = false;
+        elements.promptInput.disabled = false;
+        elements.promptInput.focus();
         await refreshScreen();
     }
 }
 
 async function listenFromMic() {
-    const micBtn = document.getElementById("mic-btn");
-    micBtn.disabled = true;
-    micBtn.textContent = "Listening...";
+    elements.micBtn.disabled = true;
+    elements.micBtn.textContent = "Listening...";
 
     try {
         const data = await api("/api/listen");
