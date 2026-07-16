@@ -1,0 +1,3 @@
+## 2024-07-16 - Add visual feedback and keyboard accessibility to input interactions
+**Learning:** The existing microphone button lacked clear visual indication of its disabled state when active, relying solely on text changes. Without proper `:disabled` styles, users miss critical visual cues about button interactivity, particularly during async actions like message sending. Focus rings were also completely missing, hindering keyboard accessibility.
+**Action:** Always verify that every interactive element has explicit `:disabled`, `:focus-visible`, and interactive states styled. When triggering async functions, ensure the associated inputs and submit buttons are temporarily disabled to prevent duplicate submissions and establish a clear loading/busy state.
