@@ -543,3 +543,10 @@ input:focus {
         max-width: 95%;
     }
 }
+
+.btn:disabled,
+textarea:disabled,
+input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
