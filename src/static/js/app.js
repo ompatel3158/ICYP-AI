@@ -297,6 +297,8 @@ async function sendMessage() {
     }
 
     isSending = true;
+    document.getElementById("send-btn").disabled = true;
+    elements.promptInput.disabled = true;
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -319,6 +321,8 @@ async function sendMessage() {
     } finally {
         hideTyping();
         isSending = false;
+        document.getElementById("send-btn").disabled = false;
+        elements.promptInput.disabled = false;
         await refreshScreen();
     }
 }
