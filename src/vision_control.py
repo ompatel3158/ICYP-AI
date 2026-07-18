@@ -6,6 +6,7 @@ import os
 import time
 import subprocess
 import webbrowser
+import io
 from PIL import Image
 import config
 
@@ -25,32 +26,23 @@ pyautogui.PAUSE = 0.5  # Add a small pause between operations
 
 def capture_screen_base64():
     """Captures the primary monitor and returns as a base64 encoded string after resizing within limits."""
-    # Ensure temporary file resides entirely inside our restricted B:\ area
-    temp_path = os.path.join(config.TEMP_DIR, "current_screen.png")
-    
     with mss.mss() as sct:
-        # Grab first monitor
-        monitor = sct.monitors[1]
+        # Fallback to single monitor if multiple aren't available (common in headless/CI)
+        monitor = sct.monitors[1] if len(sct.monitors) > 1 else sct.monitors[0]
         sct_img = sct.grab(monitor)
-        # Save explicitly to our bound directory
-        mss.tools.to_png(sct_img.rgb, sct_img.size, output=temp_path)
 
-    # Compress and resize
-    with Image.open(temp_path) as img:
-        # Resize if too large for Gemma
-        img.thumbnail((config.MAX_IMAGE_WIDTH, config.MAX_IMAGE_HEIGHT))
-        resized_path = os.path.join(config.TEMP_DIR, "resized_screen.jpg")
-        img.convert("RGB").save(resized_path, "JPEG", quality=80)
+    # Convert directly from bytes in-memory avoiding slow disk IO.
+    # We use 'BGRX' to match mss raw bgra format
+    img = Image.frombytes("RGB", sct_img.size, sct_img.bgra, "raw", "BGRX")
     
-    # Read resized into base64
-    with open(resized_path, "rb") as image_file:
-        encoded_string = base64.b64encode(image_file.read()).decode('utf-8')
+    # Resize if too large for Gemma
+    img.thumbnail((config.MAX_IMAGE_WIDTH, config.MAX_IMAGE_HEIGHT))
     
-    # Cleanup memory/disk
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
+    # Compress directly into memory buffer
+    buffer = io.BytesIO()
+    img.save(buffer, format="JPEG", quality=80)
 
-    return encoded_string
+    return base64.b64encode(buffer.getvalue()).decode('utf-8')
 
 
 def capture_screen_file(file_name="current_screen.png"):
