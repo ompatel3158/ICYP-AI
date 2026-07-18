@@ -1,0 +1,4 @@
+## 2024-05-24 - Path Traversal via Unsanitized Session ID
+**Vulnerability:** A path traversal vulnerability existed because the user-provided `session_id` was concatenated into file paths (e.g., `os.path.join(config.SESSIONS_DIR, f"{self.session_id}.json")`) without sanitization, allowing malicious API payloads containing "../" to access or interact with arbitrary files within the cache directory or potentially beyond.
+**Learning:** Even internal identifier attributes (like session names) initialized via API parameters require rigorous sanitization before filesystem usage, as Flask routes directly mapping to backend functions will pass unsanitized input right into core storage logic.
+**Prevention:** Apply an strict allowlist regex (e.g., `re.sub(r"[^\w\-]", "_", identifier)`) early within the class initialization logic so that any dependent systems inherently use a safe version.
