@@ -5,3 +5,6 @@
 ## 2025-01-20 - Cosine Similarity Math Optimization
 **Learning:** In Python, optimizing loops that iterate over multiple arrays (like in cosine similarity) by using `zip()` is about 27% faster than using indexed lookups (even aliased ones) because it avoids `BINARY_SUBSCR` overhead. Additionally, mathematically combining operations like `math.sqrt(norm_a) * math.sqrt(norm_b)` into `math.sqrt(norm_a * norm_b)` reduces function call overhead.
 **Action:** Use `zip()` when iterating over parallel lists and look for opportunities to combine math operations in hot loops.
+## 2024-10-18 - Avoid disk I/O in screen captures
+**Learning:** Writing screen captures to disk and reading them back for resizing creates a severe performance bottleneck, especially for an agent running heavy continuous loops.
+**Action:** When capturing screen inputs via `mss` and manipulating them with Pillow, use `Image.frombytes('RGB', sct_img.size, sct_img.bgra, 'raw', 'BGRX')` and `io.BytesIO()` to keep all processing in-memory.
