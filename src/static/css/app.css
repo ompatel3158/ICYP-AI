@@ -332,6 +332,17 @@ input:focus {
     transform: translateY(0);
 }
 
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
 .btn-primary {
     background: linear-gradient(135deg, var(--primary), var(--primary-strong));
     color: #fff;
