@@ -1,0 +1,3 @@
+## 2024-07-19 - Button and Input Accessibility
+**Learning:** Common UI elements like `.btn` classes and textareas often lack built-in accessibility features out of the box in custom frameworks. Without explicit `:focus-visible` styles, keyboard users cannot track their position, and missing `aria-label`s on inputs without `<label>` elements leave screen reader users without context.
+**Action:** Always ensure custom button classes include `:focus-visible` (for keyboard navigation visibility) and `:disabled` (for state communication) styles, and that form inputs without visible `<label>` elements are given an appropriate `aria-label`.
