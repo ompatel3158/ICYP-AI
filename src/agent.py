@@ -334,8 +334,10 @@ def evaluate_autonomous_progress(goal: str, memory: "Memory", latest_message: st
 # For self-optimization, we'll keep a running summarized history
 class Memory:
     def __init__(self, session_id="default"):
+        # Sanitize session_id at the source to prevent path traversal everywhere
+        self.session_id = re.sub(r"[^\w\-]", "_", str(session_id))
+
         # We store up to max_history_turns interactions
-        self.session_id = session_id
         self.history = []
         self.max_history_turns = 10
         self.summary_chunk_size = 5
