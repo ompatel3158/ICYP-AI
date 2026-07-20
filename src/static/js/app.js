@@ -300,6 +300,11 @@ async function sendMessage() {
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
+    const sendBtn = document.getElementById("send-btn");
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending...";
+    elements.promptInput.disabled = true;
+
     showTyping(isActionRequest(prompt) ? "AURA is acting on the screen..." : "AURA is answering...");
 
     try {
@@ -318,6 +323,10 @@ async function sendMessage() {
         elements.connectionChip.className = "chip idle";
     } finally {
         hideTyping();
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send";
+        elements.promptInput.disabled = false;
+        elements.promptInput.focus();
         isSending = false;
         await refreshScreen();
     }

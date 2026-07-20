@@ -1,0 +1,3 @@
+## 2026-07-20 - Adding Accessibility and Loading States to Chat Input
+**Learning:** Adding semantic HTML attributes like `aria-label` greatly improves accessibility for screen readers. Using CSS `:focus-visible` ensures clean keyboard navigation while ignoring mouse clicks. Finally, indicating a loading state with disabled buttons provides necessary visual feedback to the user and prevents accidental multiple submissions.
+**Action:** When creating textareas and inputs, always include a form label or `aria-label`. Use `:focus-visible` for keyboard outlines. Add explicit JS loading states (`disabled=true`) connected to `finally` blocks in asynchronous operations to guarantee inputs are re-enabled.
