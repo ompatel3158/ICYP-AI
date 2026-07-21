@@ -77,7 +77,8 @@ def _create_chat_completion(
 def _extract_reasoning(response_message: Any) -> str:
     reasoning_text = getattr(response_message, "reasoning_content", "") or ""
     if not reasoning_text and hasattr(response_message, "model_extra") and response_message.model_extra:
-        reasoning_text = response_message.model_extra.get("reasoning_content", "") or response_message.model_extra.get("reasoning", "")
+        reasoning_text = response_message.model_extra.get(
+            "reasoning_content", "") or response_message.model_extra.get("reasoning", "")
     return (reasoning_text or "").strip()
 
 
@@ -332,17 +333,21 @@ def evaluate_autonomous_progress(goal: str, memory: "Memory", latest_message: st
     return state
 
 # For self-optimization, we'll keep a running summarized history
+
+
 class Memory:
     def __init__(self, session_id="default"):
         # We store up to max_history_turns interactions
-        self.session_id = session_id
+        # Security: Prevent path traversal by sanitizing the user-provided session_id
+        # so it can be safely used in os.path.join()
+        self.session_id = re.sub(r"[^\w\-]", "_", str(session_id))
         self.history = []
         self.max_history_turns = 10
         self.summary_chunk_size = 5
         self.summary = ""
         self.last_summarized_index = 0
         self.semantic_store = SemanticMemoryStore(self.session_id)
-        
+
         # Load any existing memory from workspace
         self.memory_file = os.path.join(config.SESSIONS_DIR, f"{self.session_id}.json")
         self._load_memory()
@@ -361,10 +366,10 @@ class Memory:
             self.semantic_store.add("assistant", agent_response)
         if reasoning:
             self.semantic_store.add("reasoning", reasoning[:1000])
-        
+
         if len(self.history) - self.last_summarized_index >= self.max_history_turns:
             self._summarize_and_prune()
-            
+
         self._save_memory()
 
     def _summarize_and_prune(self):
@@ -374,7 +379,7 @@ class Memory:
         old_history = self.history[start:end]
         if not old_history:
             return
-        
+
         # Ask LLM to summarize
         prompt = f"Summarize these past interactions briefly:\n{json.dumps(old_history)}\nPrevious Summary: {self.summary}"
         try:
@@ -388,8 +393,8 @@ class Memory:
             self.summary = response.choices[0].message.content
             self.last_summarized_index = end
         except Exception:
-            pass # fallback to simple truncate on failure
-            
+            pass  # fallback to simple truncate on failure
+
     def _save_memory(self):
         with open(self.memory_file, 'w', encoding='utf-8') as f:
             json.dump(
@@ -401,7 +406,7 @@ class Memory:
                 f,
                 ensure_ascii=False,
             )
-            
+
     def _load_memory(self):
         if os.path.exists(self.memory_file):
             try:
@@ -859,10 +864,10 @@ def run_agent_loop(prompt, memory, autonomous=False):
             ),
         }
     ]
-    
+
     # Encode current screen
     b64_image = capture_screen_base64()
-    
+
     # Append user request and image
     messages.append({
         "role": "user",
@@ -897,17 +902,17 @@ def run_agent_loop(prompt, memory, autonomous=False):
 
     response_message = response.choices[0].message
     reasoning_text = _extract_reasoning(response_message)
-    
+
     # Check if tools are requested
     actions_taken = []
-    
+
     if response_message.tool_calls:
         print("Model requested a tool call.")
         for tool_call in response_message.tool_calls:
             function_name = tool_call.function.name
             function_args = _safe_json_loads(tool_call.function.arguments)
             res = _execute_tool_call(function_name, function_args)
-                
+
             actions_taken.append(res)
             print(f"Action Executed: {res}")
     else:
@@ -923,7 +928,7 @@ def run_agent_loop(prompt, memory, autonomous=False):
 
             memory.add_interaction(prompt, agent_text, actions_taken, reasoning=reasoning_text or "plan_text_executed")
             return agent_text, actions_taken, reasoning_text or "plan_text_executed"
-            
+
     # Text response
     agent_text = _clean_assistant_text((response_message.content or "").strip())
     if not agent_text:
@@ -934,6 +939,6 @@ def run_agent_loop(prompt, memory, autonomous=False):
         print(f"Agent says: {agent_text}")
         if not autonomous:
             speak_tts(agent_text)
-        
+
     memory.add_interaction(prompt, agent_text, actions_taken, reasoning=reasoning_text)
     return agent_text, actions_taken, reasoning_text
