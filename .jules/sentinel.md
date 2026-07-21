@@ -1,0 +1,4 @@
+## 2024-07-21 - Path Traversal in session_id
+**Vulnerability:** The `session_id` provided by the user was directly passed into `os.path.join(config.SESSIONS_DIR, f"{self.session_id}.json")` in `src/agent.py`'s `Memory` class, allowing an attacker to read/write arbitrary files outside the sessions directory.
+**Learning:** Any identifier (even ones conceptually meant to be safe like session IDs) coming from external requests must be aggressively sanitized before being used in file system paths.
+**Prevention:** Cast the input to a string and use strict regex sanitization like `re.sub(r"[^\w\-]", "_", str(input))` to ensure only safe alphanumeric characters and hyphens are preserved.
