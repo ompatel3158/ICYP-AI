@@ -1,0 +1,3 @@
+## 2025-02-18 - Improve chat interaction accessibility and feedback
+**Learning:** Adding `:disabled` styling to input textareas and re-focusing them once a chat stream is finished drastically improves keyboard accessibility and overall user experience for chat components, preventing accidental double-submissions. Screen readers also benefit significantly from the presence of simple `aria-label`s on core input elements.
+**Action:** When working on chat UI components in the future, proactively check if inputs are properly disabled during long-running tasks, if focus is automatically restored upon completion, and if core inputs have explicit `aria-label` attributes.

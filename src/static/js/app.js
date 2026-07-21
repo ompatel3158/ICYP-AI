@@ -297,6 +297,9 @@ async function sendMessage() {
     }
 
     isSending = true;
+    elements.promptInput.disabled = true;
+    document.getElementById("send-btn").disabled = true;
+
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -318,6 +321,9 @@ async function sendMessage() {
         elements.connectionChip.className = "chip idle";
     } finally {
         hideTyping();
+        elements.promptInput.disabled = false;
+        document.getElementById("send-btn").disabled = false;
+        elements.promptInput.focus();
         isSending = false;
         await refreshScreen();
     }
