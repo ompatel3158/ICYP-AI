@@ -304,6 +304,12 @@ input:focus {
     border-color: var(--primary);
 }
 
+textarea:disabled,
+input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .composer textarea {
     min-height: 52px;
     max-height: 130px;
@@ -330,6 +336,17 @@ input:focus {
 
 .btn:active {
     transform: translateY(0);
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 .btn-primary {
