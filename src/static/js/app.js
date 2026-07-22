@@ -302,6 +302,13 @@ async function sendMessage() {
 
     showTyping(isActionRequest(prompt) ? "AURA is acting on the screen..." : "AURA is answering...");
 
+    elements.promptInput.disabled = true;
+    const sendBtn = document.getElementById("send-btn");
+    if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending...";
+    }
+
     try {
         const payload = await api("/api/chat", {
             method: "POST",
@@ -317,6 +324,11 @@ async function sendMessage() {
         elements.connectionChip.textContent = "Issue";
         elements.connectionChip.className = "chip idle";
     } finally {
+        elements.promptInput.disabled = false;
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+        }
         hideTyping();
         isSending = false;
         await refreshScreen();

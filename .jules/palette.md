@@ -1,0 +1,3 @@
+## 2024-07-22 - Visual feedback during async operations
+**Learning:** Users often lack clear visual feedback when submitting forms/prompts, leading to confusion about whether the application is processing the request and potentially causing duplicate submissions.
+**Action:** Implemented a standard pattern of disabling inputs (`textarea` and `button`) during async network calls in the main chat composer. Added specific CSS `:disabled` states (reduced opacity and `not-allowed` cursor) and updated button text to "Sending..." to provide immediate, unambiguous visual confirmation of background activity.
