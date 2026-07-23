@@ -134,6 +134,10 @@ body {
     border-color: var(--primary);
     background: linear-gradient(135deg, rgba(183, 235, 246, 0.8), rgba(255, 255, 255, 0.96));
 }
+.session-item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
 
 .chat-panel {
     display: grid;
@@ -330,6 +334,16 @@ input:focus {
 
 .btn:active {
     transform: translateY(0);
+}
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .btn-primary {
