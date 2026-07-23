@@ -17,7 +17,7 @@ class SemanticMemoryStore:
     """Local semantic store backed by SQLite inside workspace_cache/vectordb."""
 
     def __init__(self, session_id: str):
-        self.session_id = session_id
+        self.session_id = re.sub(r"[^\w\-]", "_", str(session_id))
         self.db_path = os.path.join(config.VECTOR_DB_DIR, "semantic_memory.db")
         self._lock = threading.Lock()
         self._init_db()
