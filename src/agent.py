@@ -344,7 +344,8 @@ class Memory:
         self.semantic_store = SemanticMemoryStore(self.session_id)
         
         # Load any existing memory from workspace
-        self.memory_file = os.path.join(config.SESSIONS_DIR, f"{self.session_id}.json")
+        safe_id = re.sub(r"[^\w\-]", "_", str(self.session_id))
+        self.memory_file = os.path.join(config.SESSIONS_DIR, f"{safe_id}.json")
         self._load_memory()
 
     def add_interaction(self, user_text, agent_response, action_taken, reasoning=""):
