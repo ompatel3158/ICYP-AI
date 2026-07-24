@@ -23,6 +23,7 @@ const elements = {
     watchStatus: document.getElementById("watch-status"),
     lastAction: document.getElementById("last-action"),
     toggleWatchBtn: document.getElementById("toggle-watch-btn"),
+    sendBtn: document.getElementById("send-btn"),
 };
 
 async function api(path, options = {}) {
@@ -297,6 +298,11 @@ async function sendMessage() {
     }
 
     isSending = true;
+    if (elements.sendBtn) {
+        elements.sendBtn.disabled = true;
+        elements.sendBtn.textContent = "Sending...";
+    }
+
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -319,6 +325,10 @@ async function sendMessage() {
     } finally {
         hideTyping();
         isSending = false;
+        if (elements.sendBtn) {
+            elements.sendBtn.disabled = false;
+            elements.sendBtn.textContent = "Send";
+        }
         await refreshScreen();
     }
 }
