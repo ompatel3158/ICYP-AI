@@ -299,9 +299,18 @@ input {
 }
 
 textarea:focus,
-input:focus {
-    outline: 2px solid rgba(14, 116, 144, 0.2);
+input:focus,
+.btn:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
     border-color: var(--primary);
+}
+
+.btn:disabled, textarea:disabled, input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .composer textarea {
