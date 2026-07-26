@@ -1,0 +1,3 @@
+## 2024-07-26 - Add focus-visible and aria-label for accessibility
+**Learning:** Found that custom buttons (`.btn`) lacked `:focus-visible` styling making keyboard navigation difficult to track, and the main chat `<textarea>` had a placeholder but lacked an `aria-label` or visible `<label>`, making it inaccessible to screen readers.
+**Action:** Always ensure custom interactive elements (like `.btn`) have distinct `:focus-visible` states, especially when overriding default focus styles, and always pair inputs/textareas with an `aria-label` when a visible `<label>` is intentionally omitted for design reasons.
