@@ -341,10 +341,15 @@ class Memory:
         self.summary_chunk_size = 5
         self.summary = ""
         self.last_summarized_index = 0
-        self.semantic_store = SemanticMemoryStore(self.session_id)
+
+        # 🛡️ Sentinel: Sanitize session_id to prevent path traversal and injection in file/db paths.
+        # We keep self.session_id untouched to avoid breaking other parts of the app.
+        safe_session_id = re.sub(r"[^\w\-]", "_", str(self.session_id))
+
+        self.semantic_store = SemanticMemoryStore(safe_session_id)
         
         # Load any existing memory from workspace
-        self.memory_file = os.path.join(config.SESSIONS_DIR, f"{self.session_id}.json")
+        self.memory_file = os.path.join(config.SESSIONS_DIR, f"{safe_session_id}.json")
         self._load_memory()
 
     def add_interaction(self, user_text, agent_response, action_taken, reasoning=""):
