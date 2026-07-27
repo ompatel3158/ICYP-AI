@@ -297,6 +297,11 @@ async function sendMessage() {
     }
 
     isSending = true;
+    const sendBtn = document.getElementById("send-btn");
+    if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending...";
+    }
     appendMessage("user", prompt);
     elements.promptInput.value = "";
 
@@ -319,6 +324,10 @@ async function sendMessage() {
     } finally {
         hideTyping();
         isSending = false;
+        if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Send";
+        }
         await refreshScreen();
     }
 }

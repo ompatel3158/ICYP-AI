@@ -1,0 +1,3 @@
+## 2024-07-27 - Added loading feedback and keyboard focus states
+**Learning:** Adding explicit `:disabled` styles and dynamically updating the button text to "Sending..." provides immediate visual feedback to the user and prevents accidental double-submissions, making the UI feel more responsive and robust. In addition, explicitly defining `:focus-visible` styles for interactive elements drastically improves keyboard navigation accessibility.
+**Action:** Always provide explicit disabled states (both visual styles and logic) for buttons that trigger async actions, and ensure all interactive elements have visible focus states.
